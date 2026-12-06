@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Python Marketing Academy Lesson Schema",
+  "type": "object",
+  "required": [
+    "day",
+    "id",
+    "title",
+    "level",
+    "track",
+    "estimated_minutes",
+    "python_version",
+    "tested_libraries",
+    "concept_explanation",
+    "syntax_reference",
+    "line_by_line",
+    "marketing_example",
+    "starter_code",
+    "solution_code",
+    "test_code",
+    "exercise_instructions",
+    "business_challenge",
+    "quiz",
+    "common_mistakes",
+    "best_practices",
+    "revision_activity"
+  ],
+  "properties": {
+    "day": { "type": "integer", "minimum": 1, "maximum": 90 },
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+    "track": { "type": "string" },
+    "estimated_minutes": { "type": "integer", "minimum": 10, "maximum": 90 },
+    "python_version": { "type": "string" },
+    "tested_libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "concept_explanation": { "type": "string" },
+    "syntax_reference": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["syntax", "description"],
+        "properties": {
+          "syntax": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "line_by_line": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "code", "explanation"],
+        "properties": {
+          "line": { "type": "integer" },
+          "code": { "type": "string" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "marketing_example": { "type": "string" },
+    "starter_code": { "type": "string" },
+    "solution_code": { "type": "string" },
+    "test_code": { "type": "string" },
+    "exercise_instructions": { "type": "string" },
+    "business_challenge": { "type": "string" },
+    "hints": { "type": "array", "items": { "type": "string" } },
+    "quiz": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "options", "correct_index", "explanation"],
+        "properties": {
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "correct_index": { "type": "integer" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "common_mistakes": { "type": "array", "items": { "type": "string" } },
+    "best_practices": { "type": "array", "items": { "type": "string" } },
+    "revision_activity": { "type": "string" }
+  }
+}

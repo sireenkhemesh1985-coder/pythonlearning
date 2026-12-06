@@ -1,0 +1,963 @@
+{
+  "last_verified": "2026-12-06",
+  "categories": [
+    "Data Analysis",
+    "Visualization",
+    "Dashboards",
+    "Databases & CRM",
+    "Machine Learning",
+    "Statistics",
+    "Forecasting",
+    "AI & LLMs",
+    "NLP",
+    "Explainable AI",
+    "Geographic Analysis",
+    "APIs & HTTP",
+    "Automation & Scraping",
+    "Reporting",
+    "Backend & Validation",
+    "Built-in Python Modules"
+  ],
+  "libraries": [
+    {
+      "name": "pandas",
+      "category": "Data Analysis",
+      "kind": "third_party",
+      "purpose": "Tabular data manipulation, DataFrames, joins, groupby, and time-series analysis for marketing & sales datasets.",
+      "business_applications": ["Campaign ROI aggregation", "CRM data cleaning", "Cohort retention tables"],
+      "install_command": "pip install pandas",
+      "python_requires": ">=3.11",
+      "docs_url": "https://pandas.pydata.org/docs/",
+      "github_url": "https://github.com/pandas-dev/pandas",
+      "important_functions": [
+        {"name": "pd.read_csv()", "params": "filepath_or_buffer, sep=',', parse_dates=None", "returns": "DataFrame", "description": "Load CSV marketing exports into a DataFrame."},
+        {"name": "df.groupby()", "params": "by, as_index=True", "returns": "DataFrameGroupBy", "description": "Aggregate spend, clicks, and revenue by channel or region."},
+        {"name": "pd.merge()", "params": "left, right, on=None, how='inner'", "returns": "DataFrame", "description": "Join CRM leads with ad campaign spend tables."}
+      ],
+      "examples": {
+        "beginner": "import pandas as pd\ndf = pd.DataFrame({'channel': ['Search', 'Social'], 'spend': [1200, 800], 'revenue': [4800, 2400]})\ndf['roas'] = df['revenue'] / df['spend']\nprint(df)",
+        "intermediate": "import pandas as pd\ndf = pd.DataFrame({'rep': ['Ana','Ana','Ben'], 'deal': [5000, 7000, 4000]})\nprint(df.groupby('rep')['deal'].agg(['count', 'sum', 'mean']))",
+        "advanced": "import pandas as pd\ndf = pd.DataFrame({'cohort': ['2026-01','2026-01','2026-02'], 'm1': [100, 80, 120], 'm2': [70, 60, 95]})\nprint(df.groupby('cohort').apply(lambda g: (g['m2'].sum()/g['m1'].sum())*100, include_groups=False))"
+      },
+      "common_mistakes": ["Chained indexing SettingWithCopyWarning instead of df.loc[mask, col] = val.", "Forgetting parse_dates when loading time-series campaign data."],
+      "deprecated_functions": ["DataFrame.append() (removed in pandas 2.0; use pd.concat)", "iteritems() (use items())"],
+      "alternatives": ["polars", "duckdb"]
+    },
+    {
+      "name": "numpy",
+      "category": "Data Analysis",
+      "kind": "third_party",
+      "purpose": "High-performance N-dimensional arrays, vectorized math, and Monte Carlo simulations.",
+      "business_applications": ["Monte Carlo market entry risk", "Vectorized LTV/CAC modeling", "Matrix weighting in MCDA"],
+      "install_command": "pip install numpy",
+      "python_requires": ">=3.10",
+      "docs_url": "https://numpy.org/doc/stable/",
+      "github_url": "https://github.com/numpy/numpy",
+      "important_functions": [
+        {"name": "np.array()", "params": "object, dtype=None", "returns": "ndarray", "description": "Create vectorized numeric array."},
+        {"name": "np.where()", "params": "condition, x, y", "returns": "ndarray", "description": "Vectorized conditional labeling (e.g., High vs Low ROAS)."},
+        {"name": "np.random.default_rng()", "params": "seed=None", "returns": "Generator", "description": "Modern random number generator for Monte Carlo simulations."}
+      ],
+      "examples": {
+        "beginner": "import numpy as np\nspend = np.array([500, 1200, 900])\nrev = np.array([1500, 4200, 1800])\nprint('ROAS:', rev / spend)",
+        "intermediate": "import numpy as np\nroas = np.array([3.0, 1.4, 4.2, 0.9])\nlabels = np.where(roas >= 2.5, 'Scale', 'Optimize')\nprint(labels)",
+        "advanced": "import numpy as np\nrng = np.random.default_rng(42)\nsims = rng.normal(loc=150000, scale=35000, size=1000)\nprint('P10:', round(np.percentile(sims, 10), 2), 'Mean:', round(sims.mean(), 2))"
+      },
+      "common_mistakes": ["Using legacy np.random.seed() instead of np.random.default_rng().", "Dividing by zero without np.divide(..., where=denom!=0)."],
+      "deprecated_functions": ["np.int / np.float aliases (removed in NumPy 1.24+)"],
+      "alternatives": ["pandas", "polars"]
+    },
+    {
+      "name": "polars",
+      "category": "Data Analysis",
+      "kind": "third_party",
+      "purpose": "Rust-backed, multi-threaded DataFrame library for ultra-fast analytics on large marketing event logs.",
+      "business_applications": ["Clickstream attribution", "Multi-million row ad impression logs"],
+      "install_command": "pip install polars",
+      "python_requires": ">=3.9",
+      "docs_url": "https://docs.pola.rs/",
+      "github_url": "https://github.com/pola-rs/polars",
+      "important_functions": [
+        {"name": "pl.DataFrame()", "params": "data, schema=None", "returns": "DataFrame", "description": "Create an eager Polars DataFrame."},
+        {"name": "pl.scan_csv()", "params": "source", "returns": "LazyFrame", "description": "Lazy query optimization over large CSVs."}
+      ],
+      "examples": {
+        "beginner": "import polars as pl\ndf = pl.DataFrame({'channel': ['Email', 'Ads'], 'clicks': [320, 940]})\nprint(df)",
+        "intermediate": "import polars as pl\ndf = pl.DataFrame({'channel': ['Email', 'Ads'], 'spend': [100, 500], 'rev': [900, 2000]})\nprint(df.with_columns((pl.col('rev') / pl.col('spend')).alias('roas')))",
+        "advanced": "import polars as pl\nlf = pl.LazyFrame({'region': ['EU','EU','NA'], 'rev': [100, 200, 300]})\nprint(lf.group_by('region').agg(pl.col('rev').sum()).collect())"
+      },
+      "common_mistakes": ["Using groupby() instead of group_by() (renamed in Polars 0.19+)."],
+      "deprecated_functions": ["DataFrame.groupby() (use group_by())"],
+      "alternatives": ["pandas", "duckdb"]
+    },
+    {
+      "name": "plotly",
+      "category": "Visualization",
+      "kind": "third_party",
+      "purpose": "Interactive web-based charts (bar, line, funnel, scatter, choropleth) with hover tooltips and zoom.",
+      "business_applications": ["Interactive executive dashboards", "Sales funnel charts", "Geographic market maps"],
+      "install_command": "pip install plotly",
+      "python_requires": ">=3.8",
+      "docs_url": "https://plotly.com/python/",
+      "github_url": "https://github.com/plotly/plotly.py",
+      "important_functions": [
+        {"name": "px.bar()", "params": "data_frame, x, y, color=None, title=None", "returns": "Figure", "description": "Create interactive bar chart."},
+        {"name": "px.funnel()", "params": "data_frame, x, y", "returns": "Figure", "description": "Visualize B2B/B2C conversion funnels."}
+      ],
+      "examples": {
+        "beginner": "import plotly.express as px\nfig = px.bar(x=['Search', 'Social', 'Email'], y=[4200, 2800, 3500], title='Revenue by Channel')\nfig.show()",
+        "intermediate": "import plotly.express as px\nfig = px.funnel(x=[10000, 2400, 620, 145], y=['Visitors', 'Leads', 'SQLs', 'Closed Won'], title='B2B Pipeline')\nfig.show()",
+        "advanced": "import plotly.express as px\nfig = px.scatter(x=[500,1200,2500], y=[1800,4900,7200], size=[20,45,60], color=['Email','Search','Social'], title='Spend vs Revenue')\nfig.show()"
+      },
+      "common_mistakes": ["Forgetting to call fig.show() or return fig.to_json()."],
+      "deprecated_functions": ["plotly.plotly (legacy online module)"],
+      "alternatives": ["matplotlib", "seaborn", "altair"]
+    },
+    {
+      "name": "matplotlib",
+      "category": "Visualization",
+      "kind": "third_party",
+      "purpose": "Foundational Python 2D plotting library for publication-quality static charts and custom figures.",
+      "business_applications": ["Monthly KPI reports", "Distribution histograms", "Monte Carlo simulation plots"],
+      "install_command": "pip install matplotlib",
+      "python_requires": ">=3.10",
+      "docs_url": "https://matplotlib.org/stable/",
+      "github_url": "https://github.com/matplotlib/matplotlib",
+      "important_functions": [
+        {"name": "plt.subplots()", "params": "nrows=1, ncols=1, figsize=None", "returns": "(Figure, Axes)", "description": "Create figure and axes objects."},
+        {"name": "ax.bar()", "params": "x, height, color=None", "returns": "BarContainer", "description": "Draw bar chart on axes."}
+      ],
+      "examples": {
+        "beginner": "import matplotlib.pyplot as plt\nplt.figure(figsize=(6,3))\nplt.bar(['Q1','Q2','Q3'], [120, 155, 190], color='#2563eb')\nplt.title('Quarterly Revenue ($k)')\nplt.show()",
+        "intermediate": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6,3))\nax.plot(['Jan','Feb','Mar'], [2.1, 2.8, 3.4], marker='o')\nax.set_ylabel('ROAS')\nplt.show()",
+        "advanced": "import matplotlib.pyplot as plt, numpy as np\ndata = np.random.default_rng(1).normal(100, 15, 500)\nfig, ax = plt.subplots()\nax.hist(data, bins=25, color='#4f46e5', edgecolor='white')\nax.set_title('Simulated Monthly Leads')\nplt.show()"
+      },
+      "common_mistakes": ["Mixing pyplot state machine with object-oriented Axes API.", "Forgetting plt.tight_layout() when labels clip."],
+      "deprecated_functions": ["pylab module"],
+      "alternatives": ["plotly", "seaborn", "altair"]
+    },
+    {
+      "name": "seaborn",
+      "category": "Visualization",
+      "kind": "third_party",
+      "purpose": "Statistical data visualization built on Matplotlib with clean heatmaps and distribution plots.",
+      "business_applications": ["Cohort retention heatmaps", "Channel correlation matrices"],
+      "install_command": "pip install seaborn",
+      "python_requires": ">=3.8",
+      "docs_url": "https://seaborn.pydata.org/",
+      "github_url": "https://github.com/mwaskom/seaborn",
+      "important_functions": [{"name": "sns.heatmap()", "params": "data, annot=False, cmap=None", "returns": "Axes", "description": "Render retention or correlation heatmaps."}],
+      "examples": {
+        "beginner": "import seaborn as sns, matplotlib.pyplot as plt\nsns.barplot(x=['A','B'], y=[4.2, 5.8])\nplt.show()",
+        "intermediate": "import seaborn as sns, pandas as pd, matplotlib.pyplot as plt\ndf = pd.DataFrame([[1.0,0.65,0.48],[1.0,0.72,0.55]], index=['Jan','Feb'], columns=['M0','M1','M2'])\nsns.heatmap(df, annot=True, fmt='.0%', cmap='Blues')\nplt.show()",
+        "advanced": "import seaborn as sns, pandas as pd, matplotlib.pyplot as plt\ndf = pd.DataFrame({'spend':[10,20,30,40],'conv':[2,5,7,11]})\nsns.regplot(data=df, x='spend', y='conv')\nplt.show()"
+      },
+      "common_mistakes": ["Calling sns.distplot() which was removed in favor of histplot()/displot()."],
+      "deprecated_functions": ["sns.distplot() (removed in 0.14)"],
+      "alternatives": ["plotly", "matplotlib", "altair"]
+    },
+    {
+      "name": "altair",
+      "category": "Visualization",
+      "kind": "third_party",
+      "purpose": "Declarative statistical visualization grammar based on Vega-Lite.",
+      "business_applications": ["Interactive linked scatter/bar marketing charts"],
+      "install_command": "pip install altair",
+      "python_requires": ">=3.9",
+      "docs_url": "https://altair-viz.github.io/",
+      "github_url": "https://github.com/vega/altair",
+      "important_functions": [{"name": "alt.Chart()", "params": "data", "returns": "Chart", "description": "Build declarative Vega-Lite chart."}],
+      "examples": {
+        "beginner": "import altair as alt, pandas as pd\ndf = pd.DataFrame({'ch':['Search','Email'],'rev':[4000,2500]})\nchart = alt.Chart(df).mark_bar().encode(x='ch', y='rev')\nprint(chart.to_dict()['mark'])",
+        "intermediate": "import altair as alt, pandas as pd\ndf = pd.DataFrame({'ch':['Search','Email'],'rev':[4000,2500]})\nprint(alt.Chart(df).mark_bar().encode(x='ch', y='rev', tooltip=['ch','rev']).to_json()[:120])",
+        "advanced": "import altair as alt, pandas as pd\ndf = pd.DataFrame({'x':[1,2,3],'y':[10,25,40]})\nprint(alt.Chart(df).mark_line(point=True).encode(x='x',y='y').interactive().to_dict()['encoding'])"
+      },
+      "common_mistakes": ["Exceeding 5000-row default max_rows without aggregation."],
+      "deprecated_functions": [],
+      "alternatives": ["plotly", "seaborn"]
+    },
+    {
+      "name": "streamlit",
+      "category": "Dashboards",
+      "kind": "third_party",
+      "purpose": "Rapid Python web app framework for turning data scripts into shareable BI dashboards.",
+      "business_applications": ["Internal marketing KPI portals", "Interactive lead-scoring tools"],
+      "install_command": "pip install streamlit",
+      "python_requires": ">=3.9",
+      "docs_url": "https://docs.streamlit.io/",
+      "github_url": "https://github.com/streamlit/streamlit",
+      "important_functions": [{"name": "st.metric()", "params": "label, value, delta=None", "returns": "DeltaGenerator", "description": "Display KPI card with delta."}],
+      "examples": {
+        "beginner": "# Run via: streamlit run app.py\nimport streamlit as st\nst.title('Marketing KPI Dashboard')\nst.metric('ROAS', '3.8x', '+0.4x')",
+        "intermediate": "# Run via: streamlit run app.py\nimport streamlit as st\nchannel = st.selectbox('Channel', ['Search', 'Social', 'Email'])\nst.write('Selected:', channel)",
+        "advanced": "# Run via: streamlit run app.py\nimport streamlit as st, pandas as pd\n@st.cache_data\ndef load_data(): return pd.DataFrame({'a':[1,2]})\nst.dataframe(load_data())"
+      },
+      "common_mistakes": ["Using deprecated st.cache instead of @st.cache_data / @st.cache_resource."],
+      "deprecated_functions": ["st.cache", "st.experimental_memo"],
+      "alternatives": ["dash", "gradio"]
+    },
+    {
+      "name": "dash",
+      "category": "Dashboards",
+      "kind": "third_party",
+      "purpose": "Production-grade analytical web application framework built on Flask, Plotly.js, and React.",
+      "business_applications": ["Enterprise multi-page BI portals", "Custom callback-driven analytics"],
+      "install_command": "pip install dash",
+      "python_requires": ">=3.8",
+      "docs_url": "https://dash.plotly.com/",
+      "github_url": "https://github.com/plotly/dash",
+      "important_functions": [{"name": "Dash()", "params": "name", "returns": "Dash app", "description": "Initialize Dash application."}],
+      "examples": {
+        "beginner": "from dash import Dash, html\napp = Dash(__name__)\napp.layout = html.Div('Marketing Intelligence Portal')",
+        "intermediate": "from dash import Dash, dcc, html\napp = Dash(__name__)\napp.layout = html.Div([dcc.Dropdown(['EMEA','NA'], 'EMEA')])",
+        "advanced": "from dash import Dash, Input, Output, callback\n# Use @callback for reactive KPI filtering"
+      },
+      "common_mistakes": ["Mutating global variables inside callbacks instead of dcc.Store."],
+      "deprecated_functions": ["app.run_server() (use app.run())"],
+      "alternatives": ["streamlit", "gradio"]
+    },
+    {
+      "name": "gradio",
+      "category": "Dashboards",
+      "kind": "third_party",
+      "purpose": "Fast UI builder for AI/ML demos, LLM marketing assistants, and model interfaces.",
+      "business_applications": ["AI copywriting assistant UI", "Churn prediction demo"],
+      "install_command": "pip install gradio",
+      "python_requires": ">=3.10",
+      "docs_url": "https://www.gradio.app/docs",
+      "github_url": "https://github.com/gradio-app/gradio",
+      "important_functions": [{"name": "gr.Interface()", "params": "fn, inputs, outputs", "returns": "Interface", "description": "Wrap a Python function in a web UI."}],
+      "examples": {
+        "beginner": "import gradio as gr\ndef calc_roas(spend, rev): return round(rev/spend, 2)\ndemo = gr.Interface(fn=calc_roas, inputs=['number','number'], outputs='number')",
+        "intermediate": "import gradio as gr\n# Use gr.Blocks() for multi-tab AI marketing workflows",
+        "advanced": "import gradio as gr\n# Use gr.ChatInterface() for conversational CRM assistants"
+      },
+      "common_mistakes": ["Launching blocking servers inside async FastAPI handlers without mounting."],
+      "deprecated_functions": [],
+      "alternatives": ["streamlit", "dash"]
+    },
+    {
+      "name": "sqlalchemy",
+      "category": "Databases & CRM",
+      "kind": "third_party",
+      "purpose": "SQL toolkit and ORM supporting SQLite, PostgreSQL, and relational CRM schemas.",
+      "business_applications": ["CRM lead & account persistence", "Multi-table pipeline queries"],
+      "install_command": "pip install sqlalchemy",
+      "python_requires": ">=3.7",
+      "docs_url": "https://docs.sqlalchemy.org/",
+      "github_url": "https://github.com/sqlalchemy/sqlalchemy",
+      "important_functions": [{"name": "create_engine()", "params": "url, echo=False", "returns": "Engine", "description": "Connect to SQLite or PostgreSQL."}],
+      "examples": {
+        "beginner": "from sqlalchemy import create_engine, text\nengine = create_engine('sqlite:///:memory:')\nwith engine.connect() as conn:\n    print(conn.execute(text('SELECT 1+1')).scalar())",
+        "intermediate": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\nclass Base(DeclarativeBase): pass\nclass Lead(Base):\n    __tablename__ = 'leads'\n    id: Mapped[int] = mapped_column(primary_key=True)",
+        "advanced": "# Use select(Lead).where(Lead.score >= 80) in SQLAlchemy 2.0 style"
+      },
+      "common_mistakes": ["Using legacy 1.x session.query() instead of 2.0 select()."],
+      "deprecated_functions": ["Query API in favor of 2.0 select()"],
+      "alternatives": ["duckdb", "psycopg"]
+    },
+    {
+      "name": "duckdb",
+      "category": "Databases & CRM",
+      "kind": "third_party",
+      "purpose": "In-process analytical SQL database for fast OLAP queries directly on Pandas/Parquet/CSV.",
+      "business_applications": ["Ad-hoc SQL on CSV campaign exports", "Fast attribution joins"],
+      "install_command": "pip install duckdb",
+      "python_requires": ">=3.8",
+      "docs_url": "https://duckdb.org/docs/api/python/overview",
+      "github_url": "https://github.com/duckdb/duckdb",
+      "important_functions": [{"name": "duckdb.sql()", "params": "query", "returns": "DuckDBPyRelation", "description": "Run SQL directly on DataFrames or files."}],
+      "examples": {
+        "beginner": "import duckdb\nprint(duckdb.sql('SELECT 42 AS answer').fetchall())",
+        "intermediate": "import duckdb, pandas as pd\ndf = pd.DataFrame({'ch':['Ads','Email'],'rev':[1200,800]})\nprint(duckdb.sql('SELECT ch, SUM(rev) AS total FROM df GROUP BY ch').df())",
+        "advanced": "# Query Parquet files directly: duckdb.sql(\"SELECT * FROM 'events.parquet' LIMIT 10\")"
+      },
+      "common_mistakes": ["Sharing a single DuckDB connection across concurrent threads without cursors."],
+      "deprecated_functions": [],
+      "alternatives": ["sqlalchemy", "polars"]
+    },
+    {
+      "name": "psycopg",
+      "category": "Databases & CRM",
+      "kind": "third_party",
+      "purpose": "Modern PostgreSQL adapter (psycopg 3) for production CRM and BI backends.",
+      "business_applications": ["High-throughput CRM writes", "PostgreSQL analytics queries"],
+      "install_command": "pip install psycopg[binary]",
+      "python_requires": ">=3.8",
+      "docs_url": "https://www.psycopg.org/psycopg3/docs/",
+      "github_url": "https://github.com/psycopg/psycopg",
+      "important_functions": [{"name": "psycopg.connect()", "params": "conninfo", "returns": "Connection", "description": "Open PostgreSQL connection."}],
+      "examples": {
+        "beginner": "# import psycopg\n# with psycopg.connect('postgresql://user:pass@localhost/crm') as conn: ...",
+        "intermediate": "# Use parameterized queries: cur.execute('SELECT * FROM leads WHERE status = %s', ('qualified',))",
+        "advanced": "# Use psycopg.AsyncConnection for async FastAPI endpoints"
+      },
+      "common_mistakes": ["String-interpolating SQL parameters (SQL injection risk)."],
+      "deprecated_functions": ["psycopg2 (legacy v2)"],
+      "alternatives": ["sqlalchemy", "duckdb"]
+    },
+    {
+      "name": "scikit-learn",
+      "category": "Machine Learning",
+      "kind": "third_party",
+      "purpose": "Standard machine learning library for classification, regression, clustering, and pipelines.",
+      "business_applications": ["Customer churn prediction", "K-Means segmentation", "Lead propensity scoring"],
+      "install_command": "pip install scikit-learn",
+      "python_requires": ">=3.10",
+      "docs_url": "https://scikit-learn.org/stable/",
+      "github_url": "https://github.com/scikit-learn/scikit-learn",
+      "important_functions": [
+        {"name": "train_test_split()", "params": "X, y, test_size=0.2, random_state=42", "returns": "splits", "description": "Split marketing dataset into train/test sets."},
+        {"name": "Pipeline()", "params": "steps", "returns": "Pipeline", "description": "Chain StandardScaler and estimator safely."}
+      ],
+      "examples": {
+        "beginner": "from sklearn.linear_model import LinearRegression\nimport numpy as np\nX = np.array([[100],[200],[300]])\ny = np.array([320, 610, 930])\nmodel = LinearRegression().fit(X, y)\nprint('Pred for 400:', round(model.predict([[400]])[0], 1))",
+        "intermediate": "from sklearn.cluster import KMeans\nimport numpy as np\nX = np.array([[10,500],[12,550],[1,80],[2,95]])\nprint('Clusters:', KMeans(n_clusters=2, n_init='auto', random_state=42).fit_predict(X))",
+        "advanced": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\npipe = make_pipeline(StandardScaler(), LogisticRegression())"
+      },
+      "common_mistakes": ["Fitting StandardScaler before train_test_split (data leakage)."],
+      "deprecated_functions": ["load_boston() (removed)"],
+      "alternatives": ["xgboost", "lightgbm"]
+    },
+    {
+      "name": "xgboost",
+      "category": "Machine Learning",
+      "kind": "third_party",
+      "purpose": "Gradient boosted decision trees for high-accuracy tabular conversion and churn modeling.",
+      "business_applications": ["B2B deal win-probability", "Customer churn scoring"],
+      "install_command": "pip install xgboost",
+      "python_requires": ">=3.9",
+      "docs_url": "https://xgboost.readthedocs.io/",
+      "github_url": "https://github.com/dmlc/xgboost",
+      "important_functions": [{"name": "XGBClassifier()", "params": "n_estimators=100, learning_rate=0.1, max_depth=6", "returns": "Estimator", "description": "Gradient boosted classifier."}],
+      "examples": {
+        "beginner": "# from xgboost import XGBClassifier\n# clf = XGBClassifier(n_estimators=100, random_state=42)",
+        "intermediate": "# Use eval_set and early_stopping_rounds to prevent overfitting",
+        "advanced": "# Combine with shap.TreeExplainer(clf) for explainable lead scoring"
+      },
+      "common_mistakes": ["Not handling class imbalance (scale_pos_weight) in conversion datasets."],
+      "deprecated_functions": ["use_label_encoder parameter"],
+      "alternatives": ["lightgbm", "scikit-learn"]
+    },
+    {
+      "name": "lightgbm",
+      "category": "Machine Learning",
+      "kind": "third_party",
+      "purpose": "Fast histogram-based gradient boosting for large tabular marketing datasets.",
+      "business_applications": ["Ad click-through-rate (CTR) prediction", "Large-scale propensity modeling"],
+      "install_command": "pip install lightgbm",
+      "python_requires": ">=3.8",
+      "docs_url": "https://lightgbm.readthedocs.io/",
+      "github_url": "https://github.com/microsoft/LightGBM",
+      "important_functions": [{"name": "LGBMClassifier()", "params": "n_estimators=100, num_leaves=31", "returns": "Estimator", "description": "LightGBM classifier."}],
+      "examples": {
+        "beginner": "# from lightgbm import LGBMClassifier\n# model = LGBMClassifier(random_state=42)",
+        "intermediate": "# Pass categorical_feature indices for campaign/channel columns",
+        "advanced": "# Tune num_leaves and min_child_samples to control tree complexity"
+      },
+      "common_mistakes": ["Setting num_leaves too high on small datasets causing overfitting."],
+      "deprecated_functions": [],
+      "alternatives": ["xgboost", "scikit-learn"]
+    },
+    {
+      "name": "scipy",
+      "category": "Statistics",
+      "kind": "third_party",
+      "purpose": "Scientific computing and statistical hypothesis testing (t-tests, chi-square, optimization).",
+      "business_applications": ["A/B landing page significance testing", "Budget allocation optimization"],
+      "install_command": "pip install scipy",
+      "python_requires": ">=3.10",
+      "docs_url": "https://docs.scipy.org/doc/scipy/",
+      "github_url": "https://github.com/scipy/scipy",
+      "important_functions": [{"name": "scipy.stats.chi2_contingency()", "params": "observed", "returns": "Chi2ContingencyResult", "description": "Test conversion rate differences across variants."}],
+      "examples": {
+        "beginner": "from scipy import stats\n# A/B test: Variant A (45/1000 conv), Variant B (68/1000 conv)\nres = stats.chi2_contingency([[45, 955], [68, 932]])\nprint('p-value:', round(res.pvalue, 4))",
+        "intermediate": "from scipy import stats\nt_stat, p_val = stats.ttest_ind([120,135,140,128], [145,158,162,150])\nprint('p-value:', round(p_val, 4))",
+        "advanced": "from scipy.optimize import minimize\n# Optimize marketing budget split across channels with diminishing returns"
+      },
+      "common_mistakes": ["Stopping A/B tests early on p < 0.05 without checking sample size."],
+      "deprecated_functions": [],
+      "alternatives": ["statsmodels"]
+    },
+    {
+      "name": "statsmodels",
+      "category": "Statistics",
+      "kind": "third_party",
+      "purpose": "Statistical models, OLS regression summaries, ARIMA time-series, and Marketing Mix Modeling (MMM).",
+      "business_applications": ["Marketing Mix Modeling", "Price elasticity regression", "Seasonal decomposition"],
+      "install_command": "pip install statsmodels",
+      "python_requires": ">=3.9",
+      "docs_url": "https://www.statsmodels.org/stable/",
+      "github_url": "https://github.com/statsmodels/statsmodels",
+      "important_functions": [{"name": "sm.OLS()", "params": "endog, exog", "returns": "OLS", "description": "Ordinary Least Squares with p-values and R-squared."}],
+      "examples": {
+        "beginner": "# import statsmodels.api as sm\n# X = sm.add_constant(spend)\n# model = sm.OLS(revenue, X).fit(); print(model.summary())",
+        "intermediate": "# Use seasonal_decompose(series, model='multiplicative', period=12)",
+        "advanced": "# Use SARIMAX for seasonal sales forecasting with promotional regressors"
+      },
+      "common_mistakes": ["Forgetting sm.add_constant(X) when fitting OLS."],
+      "deprecated_functions": [],
+      "alternatives": ["scipy", "prophet"]
+    },
+    {
+      "name": "lifelines",
+      "category": "Statistics",
+      "kind": "third_party",
+      "purpose": "Survival analysis for customer tenure, subscription churn curves, and time-to-conversion.",
+      "business_applications": ["SaaS retention curves", "Time-to-close B2B deals"],
+      "install_command": "pip install lifelines",
+      "python_requires": ">=3.8",
+      "docs_url": "https://lifelines.readthedocs.io/",
+      "github_url": "https://github.com/CamDavidsonPilon/lifelines",
+      "important_functions": [{"name": "KaplanMeierFitter()", "params": "", "returns": "Fitter", "description": "Estimate survival function with right-censored customers."}],
+      "examples": {
+        "beginner": "# from lifelines import KaplanMeierFitter\n# kmf = KaplanMeierFitter().fit(durations, event_observed)",
+        "intermediate": "# Compare survival curves across acquisition channels",
+        "advanced": "# Fit CoxPHFitter to quantify hazard ratios of churn drivers"
+      },
+      "common_mistakes": ["Ignoring right-censored active subscribers in churn calculations."],
+      "deprecated_functions": [],
+      "alternatives": ["scikit-survival"]
+    },
+    {
+      "name": "pymc",
+      "category": "Statistics",
+      "kind": "third_party",
+      "purpose": "Probabilistic programming for Bayesian A/B testing and Marketing Mix Modeling.",
+      "business_applications": ["Bayesian conversion lift", "Uncertainty-aware budget allocation"],
+      "install_command": "pip install pymc",
+      "python_requires": ">=3.10",
+      "docs_url": "https://www.pymc.io/",
+      "github_url": "https://github.com/pymc-devs/pymc",
+      "important_functions": [{"name": "pm.Model()", "params": "", "returns": "Model", "description": "Define Bayesian priors and likelihood."}],
+      "examples": {
+        "beginner": "# with pm.Model() as m: p = pm.Beta('p', 1, 1); obs = pm.Binomial('obs', n=100, p=p, observed=12)",
+        "intermediate": "# Sample posterior with pm.sample(1000)",
+        "advanced": "# Build hierarchical Bayesian MMM across regional markets"
+      },
+      "common_mistakes": ["Misinterpreting credible intervals as frequentist confidence intervals."],
+      "deprecated_functions": ["pymc3 (renamed to pymc)"],
+      "alternatives": ["scipy", "statsmodels"]
+    },
+    {
+      "name": "prophet",
+      "category": "Forecasting",
+      "kind": "third_party",
+      "purpose": "Additive time-series forecasting with holidays and multiple seasonalities.",
+      "business_applications": ["Daily/weekly sales forecasting", "Holiday campaign demand planning"],
+      "install_command": "pip install prophet",
+      "python_requires": ">=3.8",
+      "docs_url": "https://facebook.github.io/prophet/",
+      "github_url": "https://github.com/facebook/prophet",
+      "important_functions": [{"name": "Prophet()", "params": "yearly_seasonality=True, weekly_seasonality=True", "returns": "Prophet", "description": "Initialize forecaster expecting 'ds' and 'y' columns."}],
+      "examples": {
+        "beginner": "# from prophet import Prophet\n# m = Prophet().fit(df[['ds', 'y']])",
+        "intermediate": "# future = m.make_future_dataframe(periods=30); forecast = m.predict(future)",
+        "advanced": "# Add Black Friday / regional holidays via add_country_holidays()"
+      },
+      "common_mistakes": ["Not renaming date/target columns to 'ds' and 'y'."],
+      "deprecated_functions": ["fbprophet (old package name; use prophet)"],
+      "alternatives": ["statsmodels"]
+    },
+    {
+      "name": "google-genai",
+      "category": "AI & LLMs",
+      "kind": "third_party",
+      "purpose": "Official Google GenAI SDK for Gemini models, structured JSON outputs, and embeddings.",
+      "business_applications": ["AI lead qualification", "Structured competitor extraction", "Personalized outreach"],
+      "install_command": "pip install google-genai",
+      "python_requires": ">=3.9",
+      "docs_url": "https://googleapis.github.io/python-genai/",
+      "github_url": "https://github.com/googleapis/python-genai",
+      "important_functions": [{"name": "client.models.generate_content()", "params": "model, contents, config=None", "returns": "GenerateContentResponse", "description": "Call Gemini models on backend."}],
+      "examples": {
+        "beginner": "# from google import genai\n# client = genai.Client()\n# resp = client.models.generate_content(model='gemini-2.5-flash', contents='Summarize B2B value prop')",
+        "intermediate": "# Pass response_schema=PydanticModel for guaranteed structured JSON",
+        "advanced": "# Combine embeddings + cosine similarity for RAG over product docs"
+      },
+      "common_mistakes": ["Using deprecated google-generativeai package instead of google-genai.", "Exposing API keys in frontend JS."],
+      "deprecated_functions": ["google.generativeai (legacy SDK)"],
+      "alternatives": ["openai", "langchain"]
+    },
+    {
+      "name": "openai",
+      "category": "AI & LLMs",
+      "kind": "third_party",
+      "purpose": "Official OpenAI Python SDK for GPT models, structured outputs, and embeddings.",
+      "business_applications": ["Multi-provider AI marketing workflows", "Text embeddings"],
+      "install_command": "pip install openai",
+      "python_requires": ">=3.8",
+      "docs_url": "https://platform.openai.com/docs/api-reference",
+      "github_url": "https://github.com/openai/openai-python",
+      "important_functions": [{"name": "client.responses.create()", "params": "model, input", "returns": "Response", "description": "Generate model response."}],
+      "examples": {
+        "beginner": "# from openai import OpenAI\n# client = OpenAI()",
+        "intermediate": "# Use Structured Outputs with Pydantic schemas",
+        "advanced": "# Implement provider-agnostic adapter alongside google-genai"
+      },
+      "common_mistakes": ["Hardcoding OPENAI_API_KEY in source files."],
+      "deprecated_functions": ["openai.ChatCompletion.create() (v0.x syntax)"],
+      "alternatives": ["google-genai", "langchain"]
+    },
+    {
+      "name": "langchain",
+      "category": "AI & LLMs",
+      "kind": "third_party",
+      "purpose": "Orchestration framework for LLM chains, RAG pipelines, and tool-using agents.",
+      "business_applications": ["RAG over brand guidelines", "Multi-step research agents"],
+      "install_command": "pip install langchain",
+      "python_requires": ">=3.9",
+      "docs_url": "https://python.langchain.com/docs/",
+      "github_url": "https://github.com/langchain-ai/langchain",
+      "important_functions": [{"name": "create_agent()", "params": "model, tools", "returns": "Agent", "description": "Build tool-calling AI agent."}],
+      "examples": {
+        "beginner": "# Use prompt templates and structured output parsers",
+        "intermediate": "# Build a document retriever + prompt chain",
+        "advanced": "# Add human-in-the-loop approval before sending CRM emails"
+      },
+      "common_mistakes": ["Using legacy LLMChain instead of LCEL / runnable pipelines."],
+      "deprecated_functions": ["LLMChain"],
+      "alternatives": ["google-genai", "openai"]
+    },
+    {
+      "name": "transformers",
+      "category": "AI & LLMs",
+      "kind": "third_party",
+      "purpose": "Hugging Face library for local/open-weight NLP sentiment, classification, and embeddings.",
+      "business_applications": ["Social media sentiment scoring", "Zero-shot ticket tagging"],
+      "install_command": "pip install transformers",
+      "python_requires": ">=3.8",
+      "docs_url": "https://huggingface.co/docs/transformers/",
+      "github_url": "https://github.com/huggingface/transformers",
+      "important_functions": [{"name": "pipeline()", "params": "task, model=None", "returns": "Pipeline", "description": "Run inference on text tasks."}],
+      "examples": {
+        "beginner": "# from transformers import pipeline\n# clf = pipeline('sentiment-analysis')",
+        "intermediate": "# Batch social comments for fast GPU/CPU scoring",
+        "advanced": "# Fine-tune DistilBERT on domain-specific B2B feedback"
+      },
+      "common_mistakes": ["Downloading multi-GB models inside request handlers without caching."],
+      "deprecated_functions": [],
+      "alternatives": ["spacy", "nltk"]
+    },
+    {
+      "name": "nltk",
+      "category": "NLP",
+      "kind": "third_party",
+      "purpose": "Classic natural language processing toolkit for tokenization, stopwords, and VADER sentiment.",
+      "business_applications": ["Review keyword extraction", "Social media sentiment baseline"],
+      "install_command": "pip install nltk",
+      "python_requires": ">=3.8",
+      "docs_url": "https://www.nltk.org/",
+      "github_url": "https://github.com/nltk/nltk",
+      "important_functions": [{"name": "SentimentIntensityAnalyzer()", "params": "", "returns": "Analyzer", "description": "VADER lexicon sentiment scoring."}],
+      "examples": {
+        "beginner": "import re\ntokens = re.findall(r'\\w+', 'Great campaign ROI and fast onboarding!'.lower())\nprint(tokens)",
+        "intermediate": "# from nltk.sentiment import SentimentIntensityAnalyzer",
+        "advanced": "# Compute n-gram frequencies across competitor reviews"
+      },
+      "common_mistakes": ["Forgetting nltk.download('vader_lexicon') in offline containers."],
+      "deprecated_functions": [],
+      "alternatives": ["spacy", "transformers"]
+    },
+    {
+      "name": "spacy",
+      "category": "NLP",
+      "kind": "third_party",
+      "purpose": "Industrial-strength NLP for Named Entity Recognition (NER), lemmatization, and text pipelines.",
+      "business_applications": ["Extracting company/product names from news", "Competitor mention tracking"],
+      "install_command": "pip install spacy",
+      "python_requires": ">=3.9",
+      "docs_url": "https://spacy.io/api",
+      "github_url": "https://github.com/explosion/spaCy",
+      "important_functions": [{"name": "spacy.load()", "params": "name", "returns": "Language", "description": "Load trained NLP pipeline (e.g., en_core_web_sm)."}],
+      "examples": {
+        "beginner": "# import spacy; nlp = spacy.load('en_core_web_sm')",
+        "intermediate": "# Extract ORG and GPE entities from competitor press releases",
+        "advanced": "# Use nlp.pipe() for high-throughput batch processing"
+      },
+      "common_mistakes": ["Calling nlp(text) in a loop instead of nlp.pipe(texts)."],
+      "deprecated_functions": [],
+      "alternatives": ["nltk", "transformers"]
+    },
+    {
+      "name": "shap",
+      "category": "Explainable AI",
+      "kind": "third_party",
+      "purpose": "Game-theoretic Shapley values explaining individual and global ML model predictions.",
+      "business_applications": ["Explaining why a B2B lead scored 88/100", "Churn driver transparency"],
+      "install_command": "pip install shap",
+      "python_requires": ">=3.9",
+      "docs_url": "https://shap.readthedocs.io/",
+      "github_url": "https://github.com/shap/shap",
+      "important_functions": [{"name": "shap.TreeExplainer()", "params": "model", "returns": "Explainer", "description": "Compute exact SHAP values for tree models."}],
+      "examples": {
+        "beginner": "# explainer = shap.TreeExplainer(model); shap_values = explainer(X_test)",
+        "intermediate": "# Plot beeswarm summary of top churn drivers",
+        "advanced": "# Surface top-3 positive/negative SHAP drivers per CRM account"
+      },
+      "common_mistakes": ["Passing unencoded string columns directly into KernelExplainer."],
+      "deprecated_functions": [],
+      "alternatives": ["lime"]
+    },
+    {
+      "name": "lime",
+      "category": "Explainable AI",
+      "kind": "third_party",
+      "purpose": "Local Interpretable Model-agnostic Explanations for black-box classifiers.",
+      "business_applications": ["Local explanation of single customer churn risk"],
+      "install_command": "pip install lime",
+      "python_requires": ">=3.8",
+      "docs_url": "https://lime-ml.readthedocs.io/",
+      "github_url": "https://github.com/marcotcr/lime",
+      "important_functions": [{"name": "LimeTabularExplainer()", "params": "training_data, feature_names", "returns": "Explainer", "description": "Explain tabular predictions."}],
+      "examples": {
+        "beginner": "# explainer = LimeTabularExplainer(X_train, feature_names=cols)",
+        "intermediate": "# exp = explainer.explain_instance(X_test[0], model.predict_proba)",
+        "advanced": "# Compare LIME vs SHAP stability on high-value B2B accounts"
+      },
+      "common_mistakes": ["Using LIME on correlated features without checking stability."],
+      "deprecated_functions": [],
+      "alternatives": ["shap"]
+    },
+    {
+      "name": "folium",
+      "category": "Geographic Analysis",
+      "kind": "third_party",
+      "purpose": "Interactive Leaflet.js maps in Python for territories, distributors, and store footprints.",
+      "business_applications": ["Distributor territory mapping", "Regional market attractiveness maps"],
+      "install_command": "pip install folium",
+      "python_requires": ">=3.8",
+      "docs_url": "https://python-visualization.github.io/folium/",
+      "github_url": "https://github.com/python-visualization/folium",
+      "important_functions": [{"name": "folium.Map()", "params": "location, zoom_start=10", "returns": "Map", "description": "Create interactive Leaflet map."}],
+      "examples": {
+        "beginner": "# import folium; m = folium.Map(location=[48.85, 2.35], zoom_start=5)",
+        "intermediate": "# Add CircleMarker per distributor sized by annual revenue",
+        "advanced": "# Render Choropleth of international market entry scores"
+      },
+      "common_mistakes": ["Swapping (lat, lon) order with GeoJSON (lon, lat)."],
+      "deprecated_functions": [],
+      "alternatives": ["geopandas", "pydeck", "plotly"]
+    },
+    {
+      "name": "geopandas",
+      "category": "Geographic Analysis",
+      "kind": "third_party",
+      "purpose": "Geospatial extension of Pandas for spatial joins, territory polygons, and CRS projections.",
+      "business_applications": ["Sales territory overlap analysis", "Catchment area demographics"],
+      "install_command": "pip install geopandas",
+      "python_requires": ">=3.9",
+      "docs_url": "https://geopandas.org/",
+      "github_url": "https://github.com/geopandas/geopandas",
+      "important_functions": [{"name": "gpd.sjoin()", "params": "left_df, right_df", "returns": "GeoDataFrame", "description": "Spatial join points to sales territories."}],
+      "examples": {
+        "beginner": "# import geopandas as gpd; gdf = gpd.read_file('regions.geojson')",
+        "intermediate": "# Reproject to metric CRS (to_crs(epsg=3857)) before computing areas",
+        "advanced": "# Spatial join store locations with regional income polygons"
+      },
+      "common_mistakes": ["Computing distances/areas in degrees (EPSG:4326) instead of projected meters."],
+      "deprecated_functions": [],
+      "alternatives": ["folium", "pydeck"]
+    },
+    {
+      "name": "pydeck",
+      "category": "Geographic Analysis",
+      "kind": "third_party",
+      "purpose": "WebGL-powered deck.gl 3D maps for high-density geospatial marketing visualization.",
+      "business_applications": ["3D HexagonLayer of customer density", "Supply-chain route arcs"],
+      "install_command": "pip install pydeck",
+      "python_requires": ">=3.8",
+      "docs_url": "https://deckgl.readthedocs.io/",
+      "github_url": "https://github.com/visgl/deck.gl",
+      "important_functions": [{"name": "pdk.Deck()", "params": "layers, initial_view_state", "returns": "Deck", "description": "Render WebGL map."}],
+      "examples": {
+        "beginner": "# import pydeck as pdk; pdk.Layer('ScatterplotLayer', data=df, get_position='[lon, lat]')",
+        "intermediate": "# Combine ArcLayer for distributor-to-warehouse flows",
+        "advanced": "# Embed Deck HTML into Streamlit/React BI portal"
+      },
+      "common_mistakes": ["Passing NaN coordinates into WebGL layers."],
+      "deprecated_functions": [],
+      "alternatives": ["folium", "plotly"]
+    },
+    {
+      "name": "requests",
+      "category": "APIs & HTTP",
+      "kind": "third_party",
+      "purpose": "Human-friendly synchronous HTTP client for REST APIs and webhooks.",
+      "business_applications": ["Pulling CRM contacts", "Sending Slack/webhook alerts"],
+      "install_command": "pip install requests",
+      "python_requires": ">=3.8",
+      "docs_url": "https://requests.readthedocs.io/",
+      "github_url": "https://github.com/psf/requests",
+      "important_functions": [{"name": "requests.get()", "params": "url, params=None, headers=None, timeout=10", "returns": "Response", "description": "Send HTTP GET request."}],
+      "examples": {
+        "beginner": "# import requests\n# r = requests.get('https://pypi.org/pypi/pandas/json', timeout=10)\n# print(r.json()['info']['version'])",
+        "intermediate": "# Always check r.raise_for_status() and pass timeout=10",
+        "advanced": "# Use requests.Session() with retry adapters for API rate limits"
+      },
+      "common_mistakes": ["Omitting timeout=, which can hang production workers indefinitely."],
+      "deprecated_functions": [],
+      "alternatives": ["httpx"]
+    },
+    {
+      "name": "httpx",
+      "category": "APIs & HTTP",
+      "kind": "third_party",
+      "purpose": "Modern sync & async HTTP/2 client compatible with FastAPI.",
+      "business_applications": ["Async PyPI & API polling", "Concurrent webhook dispatch"],
+      "install_command": "pip install httpx",
+      "python_requires": ">=3.8",
+      "docs_url": "https://www.python-httpx.org/",
+      "github_url": "https://github.com/encode/httpx",
+      "important_functions": [{"name": "httpx.AsyncClient()", "params": "timeout=10.0", "returns": "AsyncClient", "description": "Async HTTP client context manager."}],
+      "examples": {
+        "beginner": "# import httpx; r = httpx.get('https://pypi.org/pypi/httpx/json', timeout=10)",
+        "intermediate": "# async with httpx.AsyncClient() as client: resp = await client.get(url)",
+        "advanced": "# Batch 10 concurrent API calls with asyncio.gather()"
+      },
+      "common_mistakes": ["Creating a new AsyncClient per request instead of reusing one."],
+      "deprecated_functions": [],
+      "alternatives": ["requests"]
+    },
+    {
+      "name": "google-api-python-client",
+      "category": "APIs & HTTP",
+      "kind": "third_party",
+      "purpose": "Official Google API client for Google Analytics, Sheets, Search Console, and Drive.",
+      "business_applications": ["Automated GA4 traffic pulls", "Syncing KPIs to Google Sheets"],
+      "install_command": "pip install google-api-python-client",
+      "python_requires": ">=3.7",
+      "docs_url": "https://googleapis.github.io/google-api-python-client/",
+      "github_url": "https://github.com/googleapis/google-api-python-client",
+      "important_functions": [{"name": "build()", "params": "serviceName, version, credentials", "returns": "Resource", "description": "Construct authorized Google API service."}],
+      "examples": {
+        "beginner": "# from googleapiclient.discovery import build",
+        "intermediate": "# Authenticate with OAuth2 or service account credentials",
+        "advanced": "# Schedule daily GA4 -> SQLite sync via APScheduler"
+      },
+      "common_mistakes": ["Committing service_account.json credentials to git."],
+      "deprecated_functions": [],
+      "alternatives": ["httpx", "requests"]
+    },
+    {
+      "name": "playwright",
+      "category": "Automation & Scraping",
+      "kind": "third_party",
+      "purpose": "Cross-browser end-to-end testing and authorized web automation.",
+      "business_applications": ["UI regression testing", "Authorized competitor price monitoring"],
+      "install_command": "pip install playwright",
+      "python_requires": ">=3.8",
+      "docs_url": "https://playwright.dev/python/",
+      "github_url": "https://github.com/microsoft/playwright-python",
+      "important_functions": [{"name": "sync_playwright()", "params": "", "returns": "PlaywrightContextManager", "description": "Automate Chromium/Firefox/WebKit."}],
+      "examples": {
+        "beginner": "# with sync_playwright() as p: browser = p.chromium.launch()",
+        "intermediate": "# Use page.get_by_role('button', name='Run Code').click()",
+        "advanced": "# Run headless E2E suite in CI against localhost:5173"
+      },
+      "common_mistakes": ["Using brittle CSS selectors instead of accessible role/text locators."],
+      "deprecated_functions": [],
+      "alternatives": ["beautifulsoup4"]
+    },
+    {
+      "name": "beautifulsoup4",
+      "category": "Automation & Scraping",
+      "kind": "third_party",
+      "purpose": "HTML/XML parser for extracting structured data from web pages.",
+      "business_applications": ["Parsing meta tags & SEO titles", "Extracting product pricing tables"],
+      "install_command": "pip install beautifulsoup4",
+      "python_requires": ">=3.7",
+      "docs_url": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/",
+      "github_url": "https://github.com/wention/BeautifulSoup4",
+      "important_functions": [{"name": "BeautifulSoup()", "params": "markup, features='html.parser'", "returns": "BeautifulSoup", "description": "Parse HTML into searchable tree."}],
+      "examples": {
+        "beginner": "from bs4 import BeautifulSoup\nsoup = BeautifulSoup('<h1>Pricing: $49/mo</h1>', 'html.parser')\nprint(soup.find('h1').text)",
+        "intermediate": "# Extract all <meta name='description'> and canonical links for SEO audit",
+        "advanced": "# Respect robots.txt and rate-limit requests"
+      },
+      "common_mistakes": ["Forgetting to specify parser ('html.parser' or 'lxml')."],
+      "deprecated_functions": [],
+      "alternatives": ["playwright"]
+    },
+    {
+      "name": "apscheduler",
+      "category": "Automation & Scraping",
+      "kind": "third_party",
+      "purpose": "In-process Python job scheduler for cron and interval tasks.",
+      "business_applications": ["Daily PyPI library checks", "Weekly automated KPI email reports"],
+      "install_command": "pip install apscheduler",
+      "python_requires": ">=3.8",
+      "docs_url": "https://apscheduler.readthedocs.io/",
+      "github_url": "https://github.com/agronholm/apscheduler",
+      "important_functions": [{"name": "BackgroundScheduler()", "params": "", "returns": "Scheduler", "description": "Run periodic jobs alongside FastAPI."}],
+      "examples": {
+        "beginner": "# from apscheduler.schedulers.background import BackgroundScheduler",
+        "intermediate": "# scheduler.add_job(check_pypi, 'interval', hours=24)",
+        "advanced": "# Persist job stores in SQLAlchemy for restart resilience"
+      },
+      "common_mistakes": ["Spawning multiple scheduler instances under multi-worker Uvicorn without locking."],
+      "deprecated_functions": [],
+      "alternatives": ["celery"]
+    },
+    {
+      "name": "openpyxl",
+      "category": "Reporting",
+      "kind": "third_party",
+      "purpose": "Read and write styled Excel (.xlsx) workbooks with formulas and charts.",
+      "business_applications": ["Executive monthly Excel packs", "Formatted CRM exports"],
+      "install_command": "pip install openpyxl",
+      "python_requires": ">=3.8",
+      "docs_url": "https://openpyxl.readthedocs.io/",
+      "github_url": "https://foss.heptapod.net/openpyxl/openpyxl",
+      "important_functions": [{"name": "Workbook()", "params": "", "returns": "Workbook", "description": "Create new Excel workbook."}],
+      "examples": {
+        "beginner": "from openpyxl import Workbook\nwb = Workbook(); ws = wb.active; ws['A1'] = 'Channel'; ws['B1'] = 'ROAS'\nprint(ws['A1'].value)",
+        "intermediate": "# Apply bold headers, currency number_format, and auto column widths",
+        "advanced": "# Embed native Excel BarChart alongside Pandas summary sheet"
+      },
+      "common_mistakes": ["Loading 500k-row workbooks without read_only=True / write_only=True."],
+      "deprecated_functions": [],
+      "alternatives": ["xlsxwriter", "pandas"]
+    },
+    {
+      "name": "xlsxwriter",
+      "category": "Reporting",
+      "kind": "third_party",
+      "purpose": "High-performance Excel writer with rich conditional formatting and charts.",
+      "business_applications": ["Automated formatted BI spreadsheets"],
+      "install_command": "pip install XlsxWriter",
+      "python_requires": ">=3.8",
+      "docs_url": "https://xlsxwriter.readthedocs.io/",
+      "github_url": "https://github.com/jmcnamara/XlsxWriter",
+      "important_functions": [{"name": "xlsxwriter.Workbook()", "params": "filename", "returns": "Workbook", "description": "Create write-only Excel file."}],
+      "examples": {
+        "beginner": "# pd.DataFrame(...).to_excel('report.xlsx', engine='xlsxwriter')",
+        "intermediate": "# Add conditional_format color scales on ROAS column",
+        "advanced": "# Stream large exports with constant_memory=True"
+      },
+      "common_mistakes": ["Trying to read/modify existing .xlsx files (XlsxWriter is write-only; use openpyxl)."],
+      "deprecated_functions": [],
+      "alternatives": ["openpyxl"]
+    },
+    {
+      "name": "reportlab",
+      "category": "Reporting",
+      "kind": "third_party",
+      "purpose": "Programmatic PDF generation for executive marketing reports and invoices.",
+      "business_applications": ["Automated monthly client PDF reports", "Market entry briefs"],
+      "install_command": "pip install reportlab",
+      "python_requires": ">=3.8",
+      "docs_url": "https://docs.reportlab.com/",
+      "github_url": "https://github.com/reportlab/reportlab",
+      "important_functions": [{"name": "SimpleDocTemplate()", "params": "filename", "returns": "DocTemplate", "description": "Build multi-page PDF documents."}],
+      "examples": {
+        "beginner": "# from reportlab.pdfgen import canvas",
+        "intermediate": "# Combine Platypus Table + Paragraph + Matplotlib PNG charts",
+        "advanced": "# Generate branded multi-region executive PDF pack"
+      },
+      "common_mistakes": ["Drawing at hardcoded coordinates that overflow page boundaries instead of Platypus flowables."],
+      "deprecated_functions": [],
+      "alternatives": ["weasyprint"]
+    },
+    {
+      "name": "fastapi",
+      "category": "Backend & Validation",
+      "kind": "third_party",
+      "purpose": "Modern, high-performance Python web framework with automatic OpenAPI docs and Pydantic validation.",
+      "business_applications": ["CRM REST APIs", "ML scoring microservices", "AI tutor backends"],
+      "install_command": "pip install fastapi uvicorn",
+      "python_requires": ">=3.8",
+      "docs_url": "https://fastapi.tiangolo.com/",
+      "github_url": "https://github.com/tiangolo/fastapi",
+      "important_functions": [{"name": "FastAPI()", "params": "title, version", "returns": "FastAPI", "description": "Create ASGI API application."}],
+      "examples": {
+        "beginner": "from fastapi import FastAPI\napp = FastAPI(title='CRM API')\n@app.get('/health')\ndef health(): return {'status': 'ok'}",
+        "intermediate": "# Define Pydantic request/response schemas and Depends(get_db)",
+        "advanced": "# Use BackgroundTasks for async lead enrichment webhooks"
+      },
+      "common_mistakes": ["Running blocking I/O inside async def routes instead of def routes."],
+      "deprecated_functions": ["@app.on_event('startup') (use lifespan context manager)"],
+      "alternatives": ["flask", "django"]
+    },
+    {
+      "name": "pydantic",
+      "category": "Backend & Validation",
+      "kind": "third_party",
+      "purpose": "Data validation and settings management using Python type annotations.",
+      "business_applications": ["Validating CRM lead payloads", "Enforcing structured LLM JSON outputs"],
+      "install_command": "pip install pydantic",
+      "python_requires": ">=3.8",
+      "docs_url": "https://docs.pydantic.dev/latest/",
+      "github_url": "https://github.com/pydantic/pydantic",
+      "important_functions": [{"name": "BaseModel", "params": "", "returns": "Class", "description": "Declarative schema with runtime validation."}],
+      "examples": {
+        "beginner": "from pydantic import BaseModel\nclass Lead(BaseModel):\n    company: str\n    budget: float\nprint(Lead(company='Acme', budget='15000'))",
+        "intermediate": "# Add Field(ge=0, le=100) and @field_validator for email/UTM rules",
+        "advanced": "# Use model_json_schema() for Gemini structured outputs"
+      },
+      "common_mistakes": ["Using Pydantic v1 .dict()/.parse_obj() instead of v2 .model_dump()/.model_validate()."],
+      "deprecated_functions": ["BaseModel.dict() (use model_dump())", "BaseModel.parse_obj() (use model_validate())"],
+      "alternatives": ["dataclasses"]
+    },
+    {
+      "name": "json",
+      "category": "Built-in Python Modules",
+      "kind": "builtin",
+      "purpose": "Standard library module for serializing and parsing JSON API payloads.",
+      "business_applications": ["Parsing webhook payloads", "Saving campaign configs"],
+      "install_command": "Built into Python (no pip install needed)",
+      "python_requires": ">=3.0",
+      "docs_url": "https://docs.python.org/3/library/json.html",
+      "github_url": "https://github.com/python/cpython",
+      "important_functions": [{"name": "json.loads()", "params": "s", "returns": "Any", "description": "Parse JSON string to Python dict/list."}],
+      "examples": {
+        "beginner": "import json\npayload = '{\"campaign\": \"Q4_Launch\", \"spend\": 2500}'\ndata = json.loads(payload)\nprint(data['campaign'])",
+        "intermediate": "import json\nprint(json.dumps({'roas': 3.45, 'active': True}, indent=2))",
+        "advanced": "import json\n# Custom default=str encoder for datetime objects"
+      },
+      "common_mistakes": ["Using single quotes in JSON strings (JSON requires double quotes)."],
+      "deprecated_functions": [],
+      "alternatives": ["pydantic"]
+    },
+    {
+      "name": "datetime",
+      "category": "Built-in Python Modules",
+      "kind": "builtin",
+      "purpose": "Standard library module for dates, timestamps, campaign windows, and cohort months.",
+      "business_applications": ["Calculating days since last purchase (Recency)", "Campaign duration checks"],
+      "install_command": "Built into Python (no pip install needed)",
+      "python_requires": ">=3.0",
+      "docs_url": "https://docs.python.org/3/library/datetime.html",
+      "github_url": "https://github.com/python/cpython",
+      "important_functions": [{"name": "datetime.fromisoformat()", "params": "date_string", "returns": "datetime", "description": "Parse ISO-8601 timestamps."}],
+      "examples": {
+        "beginner": "from datetime import date\nstart = date(2026, 1, 1)\nend = date(2026, 1, 31)\nprint('Campaign days:', (end - start).days)",
+        "intermediate": "from datetime import datetime, timezone\nnow = datetime.now(timezone.utc)\nprint(now.isoformat())",
+        "advanced": "# Bucket transactions into YYYY-MM cohorts with strftime('%Y-%m')"
+      },
+      "common_mistakes": ["Using naive datetime.utcnow() (deprecated in Python 3.12+; use datetime.now(timezone.utc))."],
+      "deprecated_functions": ["datetime.utcnow() (use datetime.now(timezone.utc))"],
+      "alternatives": ["pandas.Timestamp"]
+    },
+    {
+      "name": "statistics",
+      "category": "Built-in Python Modules",
+      "kind": "builtin",
+      "purpose": "Standard library statistical functions (mean, median, stdev, quantiles) with zero dependencies.",
+      "business_applications": ["Quick deal-size median vs mean", "Outlier detection"],
+      "install_command": "Built into Python (no pip install needed)",
+      "python_requires": ">=3.4",
+      "docs_url": "https://docs.python.org/3/library/statistics.html",
+      "github_url": "https://github.com/python/cpython",
+      "important_functions": [{"name": "statistics.median()", "params": "data", "returns": "number", "description": "Robust central tendency for skewed deal sizes."}],
+      "examples": {
+        "beginner": "import statistics\ndeals = [1200, 1500, 1800, 2100, 45000]\nprint('Mean:', statistics.mean(deals), 'Median:', statistics.median(deals))",
+        "intermediate": "import statistics\nprint('Stdev:', round(statistics.stdev([10, 12, 15, 11, 14]), 2))",
+        "advanced": "import statistics\nprint('Quartiles:', statistics.quantiles([10,20,30,40,50,60,70,80], n=4))"
+      },
+      "common_mistakes": ["Using mean instead of median on skewed B2B deal sizes."],
+      "deprecated_functions": [],
+      "alternatives": ["numpy", "scipy"]
+    }
+  ]
+}
